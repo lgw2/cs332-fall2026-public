@@ -1,0 +1,208 @@
+% ---------
+% --------
+%!TEX TS-program = pdflatex
+%!TEX encoding = UTF-8 Unicode
+%!TEX spellcheck = English (Aspell)
+
+\documentclass[11pt]{article}
+\usepackage{lucy,handout,graphicx}
+\usepackage{fourier-orns}
+\usepackage{mathtools}
+\usepackage[normalem]{ulem} % either use this (simple) or
+\usepackage{tikz}
+\usetikzlibrary{graphs}
+
+\allowdisplaybreaks
+
+
+\begin{document}
+
+\noindent Name \underline{\hspace{12cm}}\\
+
+\begin{center}
+\Large\textbf{CSCI 332, Fall 2026}\\
+\LARGE\textbf{Exam 2 Practice 2}
+\end{center}
+
+\noindent This exam consists of the following sections:
+\begin{enumerate}
+    \item Graph algorithms (30 points)
+    \item Graph problems (40 points)
+    \item P vs. NP (30 points)
+\end{enumerate}
+
+You may use a double sided 3x5 handwritten notecard of notes during the test but no other resources.
+
+Good luck!
+
+\newpage
+
+\begin{center}
+\LARGE\textbf{Section 1 (Graph algorithms)\\}%
+\end{center}
+
+\begin{enumerate}
+    \item The following problems refer to the graph $G$ below.
+    \begin{center}
+\begin{tikzpicture}[
+    vertex/.style={circle, draw, minimum size=8mm},
+    edge/.style={->},
+    label/.style={midway, fill=white, inner sep=1pt}
+]
+    \node[vertex] (s) at (0,2) {$s$};
+    \node[vertex] (a) at (2,2) {$a$};
+    \node[vertex] (b) at (4,2) {$b$};
+    \node[vertex] (c) at (6,2) {$c$};
+    \node[vertex] (d) at (0,0) {$d$};
+    \node[vertex] (e) at (2,0) {$e$};
+    \node[vertex] (f) at (4,0) {$f$};
+    \node[vertex] (g) at (6,0) {$g$};
+
+    \draw[edge] (s) -- node[label] {$6$} (a);
+    \draw[edge] (s) -- node[label] {$9$} (d);
+    \draw[edge] (d) -- node[label] {$7$} (a);
+    \draw[edge] (d) -- node[label] {$8$} (e);
+    \draw[edge] (a) to[bend left=18] node[label] {$4$} (e);
+    \draw[edge] (e) to[bend left=18] node[label] {$5$} (a);
+    \draw[edge] (a) -- node[label] {$8$} (b);
+    \draw[edge] (b) -- node[label] {$5$} (f);
+    \draw[edge] (e) -- node[label] {$4$} (f);
+    \draw[edge] (b) -- node[label] {$3$} (g);
+    \draw[edge] (f) -- node[label] {$1$} (g);
+    \draw[edge] (g) -- node[label] {$10$} (c);
+\end{tikzpicture}
+    \end{center}
+    \begin{enumerate}
+        \item The \emph{width} or \emph{bottleneck weight} a path is the
+        \emph{minimum} edge weight along that path.  For exampe, the width of
+        the path $s \to a \to b$ is $6$, but the width of the path $s \to d \to
+        a \to b$ is $7$. The $width(v)$ is the \emph{maximum} width of any path from
+        $s$ to $v$. For example, $width(b)=7$.
+
+        For each node $v$, give $width(v)$ (the maximum width of any path
+        from $s$ to $v$).
+        \begin{itemize}
+            \item $width(s) = \infty$
+            \item $width(a) = $
+            \item $width(b) = 7$
+            \item $width(c) = $
+            \item $width(d) = $
+            \item $width(e) = $
+            \item $width(f) = $
+            \item $width(g) = $
+        \end{itemize}
+        \item Draw the width search tree rooted at $s$ that is traced out by
+        calls to whatever-first-search using a priority queue with priority $\min \{width(v), w(v \to w)\}$,
+        where $w(v \to w)$ is the weight of edge $v \to w$, with largest priority returned first.
+        If needed, break ties alphabetically.
+    \end{enumerate}
+
+    \newpage
+    \item For the graph below, give the following or report that they do not exist.
+    \begin{center}
+        
+    \includegraphics[width=0.5\textwidth]{graph.pdf}
+    \end{center}
+
+    \begin{enumerate}
+        \item A topological ordering of the vertices.
+        \vspace{2in}
+        \item The strongly connected components of the graph.
+    \end{enumerate}
+
+
+\newpage
+
+\begin{center}
+\LARGE\textbf{Section 2 (Graph problems)\\}%
+\end{center}
+
+\item In prepartion for the annual CS Bowling Party (6-7:30pm on Saturday, December 5th, all CS students welcome!),
+you are thinking about the following elaborate ball-return system.
+
+At the end of each lane, a ball is dropped into a collection bin. The collection bins are
+connected to a set of transfer stations via conveyor belts, lifts, and chutes.
+Each transfer station can direct the ball onto any outgoing machine. Each
+machine carries balls in one direction between two specified transfer stations (or collections bins/racks) and has a
+maximum weight it can safely carry. A ball can use a machine if its weight is at
+most that limit.
+
+For example, an input might look like the following:
+\begin{itemize}
+    \item Collection bin 1 connects to a lift rated for \(10\) pounds which leads to the lane 2 rack.
+    \item Collection bin 1 connects to a belt rated for \(16\) pounds which leads to transfer station 1.
+    \item Transfer station 1 connects to a chute rated for \(14\) pounds which leads to the lane 2 rack.
+    \item Collection bin 2 connects to a chute rated for \(8\) pounds which leads transfer station 2.
+    \item Transfer station 2 connects to a lift rated for \(12\) pounds which leads to the lane 1 rack.
+\end{itemize}
+
+
+\begin{enumerate}
+    \item What is the heaviest bowling ball that can be delivered from
+    collection bin 1 to the lane 2 rack in the above example?
+    \vspace{1in}
+
+\item
+
+Given a list of $m$ machines, each with a maximum weight limit and a pair of
+transfer stations (or collection bins/racks) it connects, and given a source
+collection bin and a destination rack, describe an efficient algorithm that
+returns the weight of the heaviest bowling ball that can be delivered from the
+source to the destination, or report that no such route exists.
+You must reduce this problem to a
+standard graph problem covered in this course.
+\begin{itemize}
+    \setlength{\itemsep}{120pt}
+\item What are the vertices?  What does each vertex represent?
+\item What are the edges?  Are they directed or undirected?
+\item If the vertices and/or edges have associated values, what are they?
+\item What is the precise relationship between your graph and the stated problem?
+\item What standard graph algorithm do you use to solve the problem?
+\item Describe and justify the running time of your entire algorithm, \emph{including} the time to build the graph, \emph{as a function of the original input parameters}.
+\end{itemize}
+\end{enumerate}
+
+
+\newpage
+
+\begin{center}
+\LARGE\textbf{Section 3 (P vs. NP)\\}%
+\end{center}
+
+\item Answer the following three problems \textbf{assuming $P \neq NP$}.
+\begin{enumerate}
+    \item Let \textsc{Is-Even} be the problem of determining whether
+    an input integer is even. Circle the sets to which this problem belongs.
+
+    P $\cdot$ NP $\cdot$ NP-hard $\cdot$ NP-complete
+
+    \item Recall the problem \textsc{Cyclic}, which is the problem of
+    determining whether a directed graph contains any directed cycles.
+    Circle the sets to which this problem belongs.
+
+    P $\cdot$ NP $\cdot$ NP-hard $\cdot$ NP-complete
+
+    \item Recall the problem \textsc{$k$-Clique}, which is the problem
+    of determining whether a given undirected graph contains a clique
+    of size $k$. Circle the sets to which this problem belongs.
+
+    P $\cdot$ NP $\cdot$ NP-hard $\cdot$ NP-complete
+
+\end{enumerate}
+\item Suppose that a decision problem $B$ is known to be NP-hard. Circle all of the
+following that prove that another decision problem $A$ is NP-hard.
+\begin{itemize}
+    \item Giving a polynomial-time algorithm for $B$.
+    \item Giving a polynomial-time algorithm for $A$.
+    \item Giving a polynomial-time verification algorithm for $B$.
+    \item Giving a polynomial-time verification algorithm for $A$.
+    \item Reducing $B$ to $A$ in polynomial time.
+    \item Reducing $A$ to $B$ in polynomial time.
+\end{itemize}
+
+\item Recall the $k$-Independent Set problem, which is the problem of
+determining whether a given undirected graph contains an independent set of size
+$k$. Give a polynomial-time verification algorithm for ``yes'' instances of this problem.
+
+\end{enumerate}
+\end{document}
