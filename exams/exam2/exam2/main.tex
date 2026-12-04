@@ -1,0 +1,366 @@
+% ---------
+% --------
+%!TEX TS-program = pdflatex
+%!TEX encoding = UTF-8 Unicode
+%!TEX spellcheck = English (Aspell)
+
+\documentclass[11pt]{article}
+\usepackage{lucy,handout,graphicx}
+\usepackage{fourier-orns}
+\usepackage{mathtools}
+\usepackage[normalem]{ulem} % either use this (simple) or
+\usepackage{tikz}
+\usetikzlibrary{graphs,arrows.meta}
+
+\allowdisplaybreaks
+
+
+\begin{document}
+
+\noindent Name \underline{\hspace{12cm}}\\
+
+\begin{center}
+\Large\textbf{CSCI 332, Fall 2026}\\
+\LARGE\textbf{Exam 2}
+\end{center}
+
+\noindent This exam consists of the following sections:
+\begin{enumerate}
+    \item Graph algorithms (30 points)
+    \item Graph problems (40 points)
+    \item P vs. NP (30 points)
+\end{enumerate}
+
+You may use a double sided 3x5 handwritten notecard of notes during the test but no other resources.
+
+Good luck!
+
+\newpage
+
+\begin{center}
+\LARGE\textbf{Section 1 (Graph algorithms)\\}%
+\end{center}
+
+\begin{enumerate}
+    \item The following problems refer to the graph $G$ below.
+    \begin{center}
+\begin{tikzpicture}[
+    vertex/.style={circle, draw, thick, minimum size=8mm, inner sep=1pt},
+    edge/.style={-{Stealth[length=3mm,width=2mm]}, thick},
+    label/.style={midway, fill=white, inner sep=2pt}
+]
+    \node[vertex] (t) at (0,3) {$t$};
+    \node[vertex] (u) at (3,3) {$u$};
+    \node[vertex] (v) at (6,3) {$v$};
+    \node[vertex] (w) at (4.5,1.5) {$w$};
+    \node[vertex] (x) at (0,0) {$x$};
+    \node[vertex] (y) at (3,0) {$y$};
+    \node[vertex] (z) at (6,0) {$z$};
+
+    \draw[edge] (t) -- node[label] {$3$} (u);
+    \draw[edge] (u) -- node[label] {$2$} (v);
+    \draw[edge] (t) to[bend left=20] node[label] {$4$} (v);
+
+    \draw[edge] (t) -- node[label] {$6$} (x);
+    \draw[edge] (u) -- node[label] {$5$} (w);
+    \draw[edge] (v) -- node[label] {$6$} (w);
+    \draw[edge] (v) -- node[label] {$2$} (z);
+
+    \draw[edge] (w) -- node[label] {$2$} (x);
+    \draw[edge] (w) -- node[label] {$4$} (y);
+    \draw[edge] (w) -- node[label] {$4$} (z);
+    \draw[edge] (y) -- node[label] {$2$} (x);
+    \draw[edge] (z) -- node[label] {$0$} (y);
+    \draw[edge] (z) to[bend left=20] node[label] {$1$} (x);
+\end{tikzpicture}
+    \end{center}
+    \begin{enumerate}
+    \item (5 points) Draw a shortest-path search tree for $G$ rooted at vertex $t$ by filling in the edges of the tree. 
+    \begin{center}
+\begin{tikzpicture}[
+    vertex/.style={circle, draw, thick, minimum size=8mm, inner sep=1pt},
+    edge/.style={->},
+    label/.style={midway, fill=white, inner sep=2pt}
+]
+    \node[vertex] (t) at (0,3) {$t$};
+    \node[vertex] (u) at (3,3) {$u$};
+    \node[vertex] (v) at (6,3) {$v$};
+    \node[vertex] (w) at (4.5,1.5) {$w$};
+    \node[vertex] (x) at (0,0) {$x$};
+    \node[vertex] (y) at (3,0) {$y$};
+    \node[vertex] (z) at (6,0) {$z$};
+\end{tikzpicture}
+    \end{center}
+    \item (5 points) Give a topological order of the vertices of $G$, or write NONE if there is none.
+
+    \vspace{.75in}
+
+    \item (5 points) How many strongly connected components does $G$ have?
+    \end{enumerate}
+    \vspace{.5in}
+
+    \item (5 points) 
+    \noindent
+    \begin{minipage}[t]{0.3\linewidth}
+Recall the WFS algorithm:
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.64\linewidth}
+    \begin{verbatim}
+    WhateverFirstSearch(s):
+    put s into the ba}.
+    while the bag is not empty:
+        take v from the bag
+        if v is unmarked:
+            mark v
+            for each neighbor w of v:
+                put w into the bag
+\end{verbatim}
+    \smallskip
+    \end{minipage}
+
+    Circle the data structure you should use to implement the bag in order to make
+    this algorithm perform \EMPH{breadth-first search}.
+
+    Stack $\cdot$ Queue $\cdot$ Priority queue $\cdot$ Hash table
+
+
+    \item (10 points) Recall the DFS algorithm that records pre and post order:
+   \par\vspace{1em} 
+    \begin{minipage}[t]{0.43\linewidth}
+    \begin{algo}
+    DFSAll($G$):\+\\
+        $clock \gets 0$\\
+        for all vertices $v$:\+\\
+            unmark $v$\-\\
+        for all vertices $v$:\+\\
+            if $v$ is unmarked:\+\\
+                $clock \gets \mathrm{DFS}(v, clock)$\-\-
+    \end{algo}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.54\linewidth}
+    \begin{algo}
+    DFS($v, clock$):\+\\
+        mark $v$\\
+        $clock \gets clock + 1$\\
+        $v.\mathrm{pre} \gets clock$\\
+        for all edges $v \to w$:\+\\
+            if $w$ is unmarked:\+\\
+                $w.\mathrm{parent} \gets v$\\
+                $clock \gets \mathrm{DFS}(w, clock)$\-\-\\
+        $clock \gets clock + 1$\\
+        $v.\mathrm{post} \gets clock$\\
+        return $clock$
+    \end{algo}
+    \end{minipage}
+\par\vspace{1em}
+Suppose this algorithm is run on some unknown graph with
+the following
+$v$.pre and $v$.post values assigned. Do not assume anything about the order that nodes or edges
+are processed in the loops.
+    \begin{center}
+    \begin{tabular}{lrr}
+        Vertex & Pre & Post \\
+        \hline
+        $A$ & 4 & 7 \\
+        $B$ & 5 & 6 \\
+        $C$ & 2 & 3 \\
+        $D$ & 1 & 8 \\
+    \end{tabular}
+    \end{center}
+
+    For each possible edge (listed below), circle whether it must exist,
+    might exist, or cannot exist in the unknown graph.
+
+    \begin{enumerate}
+        \item $A \to B$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $A \to C$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $A \to D$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $B \to A$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $B \to C$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $B \to D$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $C \to A$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $C \to B$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $C \to D$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $D \to A$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $D \to B$ must exist $\cdot$ might exist $\cdot$ cannot exist
+        \item $D \to C$ must exist $\cdot$ might exist $\cdot$ cannot exist
+    \end{enumerate}
+
+
+
+\newpage
+
+\begin{center}
+\LARGE\textbf{Section 2 (Graph problems)\\}%
+\end{center}
+
+\item (20 points) In preparation for the upcoming bowling party (Sat. Dec 5th at
+6pm!), you would like to construct a preliminary ranking of all computer science
+students based on previous bowling games they have played together.
+To inform your ranking, you survey the students and ask them to report any previous
+bowling games they have played against any other CS students.
+
+You have a list of all $n$ CS students. You also have the $m$ reports of the
+form ``Student $A$ beat Student $B$ in a previous game.'' For example, you may
+receive the following reports:
+\begin{itemize}
+    \item Aaron beat Branden
+    \item Branden beat Claudia
+    \item Branden beat Donovan
+    \item Flynn beat Aaron
+    \item Eduardo beat Donovan
+\end{itemize}
+
+You decide that in your ranking, every student must be ranked (even if they have
+no previous games), and no student $A$ should be ranked higher than student $B$
+if $A$ has lost to $B$ in a previous game. Any ranking that does not violate
+this constraint is considered valid. You want to find a valid ranking of the students, or
+report that no valid ranking exists.
+
+You must solve this problem by reducing it to a standard graph problem. Fill in the below
+to describe and analyze your algorithm.
+\begin{itemize}
+    \setlength{\itemsep}{60pt}
+\item What are the vertices in your graph $G$?  What does each vertex represent?
+\item What are the edges in your graph $G$?  Are they directed or undirected?
+\item If the vertices and/or edges have associated values in $G$, what are they?
+\item What is the precise relationship between $G$ and the stated problem? (This is partially filled in for you)
+
+A valid ranking of the $n$ students with the $m$ reports is...(you fill in something about $G$)
+
+\item What standard graph algorithm do you use to solve the problem?
+\item Describe and justify the running time of your entire algorithm, \emph{including} the time to build the graph, \emph{as a function of the original input parameters}.
+\end{itemize}
+
+\vspace{1in}
+
+\item (15 points)
+A \EMPH{number maze} is an $n\times n$ grid of positive integers.  A token
+starts in the upper left corner; your goal is to move the token to the
+lower-right corner.  On each turn, you are allowed to move the token up, down,
+left, or right; the distance you may move the token is determined by the number
+on its current square.  For example, if the token is on a square labeled $3$,
+then you may move the token three steps up, three steps down, three steps left,
+or three steps right.  However, you are never allowed to move the token off the
+edge of the board.
+
+\begin{center}
+\footnotesize\sffamily
+\includegraphics[scale=0.4]{numbermaze}
+\\
+A $5\times 5$ number maze that can be solved in eight moves.
+\end{center}
+
+Describe and analyze an efficient algorithm that either returns the minimum number of moves required to solve a given number maze, or correctly reports that the maze has no solution.  For example, given the number maze shown above, your algorithm should return the integer $8$.  Your input is a two-dimensional array $M[\range{1}{n}, \range{1}{n}]$ of positive integers.
+
+You must solve this problem by reducing it to a standard graph problem. Fill in the below
+to describe and analyze your algorithm.
+
+\begin{itemize}
+    \setlength{\itemsep}{60pt}
+\item What are the vertices in your graph $G$?  What does each vertex represent?
+\item What are the edges in your graph $G$?  Are they directed or undirected?
+\item If the vertices and/or edges have associated values in $G$, what are they?
+\item What is the precise relationship between $G$ and the stated problem? (Part of this is filled in for you)
+\\
+The minimum number of moves to solve number maze described by $M$ is...(you fill in something about $G$)
+\item What standard graph algorithm do you use to solve the problem?
+\item Describe and justify the running time of your entire algorithm, \emph{including} the time to build the graph, \emph{as a function of the original input parameters}.
+\end{itemize}
+\vspace{1in}
+
+\item (5 points) 
+Suppose a sequence of moves is considered \emph{valid} if and only if the moves
+alternate between horizontal and vertical.  That is, a valid move sequence never
+has two horizontal moves in a row or two vertical moves in a row. Describe how to 
+modify your algorithm from the previous problem to return the minimum number of
+moves in a valid solution to a given number maze, or report correctly that no
+valid solution exists.
+
+
+
+\newpage
+
+\newpage
+
+\begin{center}
+\LARGE\textbf{Section 3 (P vs. NP)\\}%
+\end{center}
+
+\item (10 points) Answer the following four problems \textbf{assuming $P \neq NP$}.
+\begin{enumerate}
+    \item Recall the problem \textsc{Cyclic}, which is the problem of
+    determining whether a directed graph contains any directed cycles.
+    Circle the sets to which this problem belongs.
+
+    P $\cdot$ NP $\cdot$ NP-hard $\cdot$ NP-complete
+
+    \item Recall the problem \textsc{$k$-Vertex-Cover}, which is the problem
+    of determining whether a given undirected graph contains a Vertex Cover
+    of size $k$. Circle the sets to which this problem belongs.
+
+    P $\cdot$ NP $\cdot$ NP-hard $\cdot$ NP-complete
+
+    \item Recall the problem \textsc{Min-Vertex-Cover}, which is the problem of
+    finding the minimum size of a Vertex Cover of a given undirected graph. Circle the
+    sets to which this problem belongs.
+
+    P $\cdot$ NP $\cdot$ NP-hard $\cdot$ NP-complete
+
+
+    \item Consider the problem \textsc{Max-Greater-Than}-$k$, which is the problem
+    of determining whether a given array contains an element that is greater
+    than $k$.  Circle the sets to which this problem belongs.
+
+    P $\cdot$ NP $\cdot$ NP-hard $\cdot$ NP-complete
+
+\end{enumerate}
+\item (10 points) Suppose that a decision problem $B$ is known to be NP-hard. Circle all of the
+following that prove that another decision problem $A$ is NP-hard.
+\begin{itemize}
+    \item Giving a polynomial-time verification algorithm for ``yes'' instances of $B$.
+    \item Giving a polynomial-time verification algorithm for ``yes'' instances of $A$.
+    \item Giving a polynomial-time verification algorithm for ``no'' instances of $B$.
+    \item Giving a polynomial-time verification algorithm for ``no'' instances of $A$.
+    \item Reducing $A$ to $B$ in polynomial time.
+    \item Reducing $B$ to $A$ in polynomial time.
+    \item Giving a polynomial-time algorithm for $B$.
+    \item Giving a polynomial-time algorithm for $A$.
+\end{itemize}
+
+\newpage
+
+\item (10 points) The $k$-\textsc{Knapsack} problem is defined as follows:
+Given a set of $n$ items, each with a weight and a value, determine whether
+there is a set of items whose total value is at least $k$ that can be placed in
+a knapsack of weight capacity $W$. For example, the following instance is ``yes'' with
+$W=6$ and $k=9$ but ``no'' with $W=6$ and $k=11$.
+\begin{center}
+    \begin{tabular}{lrr}
+        Item & Weight & Value \\
+        \hline
+        A & 4 & 7 \\
+        B & 3 & 5 \\
+        C & 3 & 5 \\
+        D & 2 & 2 \\
+        E & 1 & 1 \\
+    \end{tabular}
+\end{center}
+
+You would like to show that $k$-\textsc{Knapsack} is in NP. You ask some friends to help you.
+Circle all of the following that are valid polynomial-time verification
+algorithms for ``yes'' instances of $k$-\textsc{Knapsack}.
+
+\begin{itemize}
+    \item Friend 1 says: ``I can verify a solution in polynomial time by
+    checking that the total weight of the selected items is at most $W$ and that
+    the total value is at least $k$.''
+    \item Friend 2 says: ``I can verify a solution in polynomial time by looking
+    for a subset of items with total weight at most $W$ and total value at least
+    $k$.''
+    \item Friend 3 says: ``I can verify a solution in polynomial time by constructing
+    a set of items by selecting the items with the highest value-to-weight ratio
+    until the total weight exceeds $W$.''
+\end{itemize}
+\end{enumerate}
+\end{document}
